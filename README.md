@@ -38,10 +38,10 @@ uv sync
 uv run python -m ingest          # download and parse the documents into data/
 uv run pytest                    # includes the full-document checks once data/ exists
 
-export ANTHROPIC_API_KEY=...
-uv run python -m evals.run                  # estimate the cost, without asking any question
-uv run python -m evals.run --spend          # paid: 10 cases, 3 runs each
-uv run python -m evals.run --model gpt-sol  # the same, with another model
+# Put ANTHROPIC_API_KEY=... in a .env file (gitignored), then:
+uv run --env-file .env python -m evals.run                  # estimate the cost only
+uv run --env-file .env python -m evals.run --spend          # paid: 10 cases, 3 runs each
+uv run --env-file .env python -m evals.run --model gpt-sol  # the same, with another model
 ```
 
 Document versions are pinned in `ingest/sources.toml`.
