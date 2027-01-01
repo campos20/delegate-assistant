@@ -1,0 +1,18 @@
+# Pinned upstream sources. To update: change `commit`, then run `uv run python -m ingest`.
+
+[regulations]
+repo = "thewca/wca-regulations"
+branch = "official"
+commit = "878551e740584fefb5cada0e689650791b74a2f1"
+provisional = false
+path = "wca-regulations.md"
+url = "https://www.worldcubeassociation.org/regulations/"
+
+[handbook]
+repo = "thewca/wca-documents"
+branch = "master"
+commit = "b96f807a023ff694ed554534beefdc897df507cd"
+commit_date = "2027-01-01"
+path = "edudoc/delegate-handbook/delegate-handbook.md"
+# The PDF is used only for page numbers and as an independent check for lost text.
+url = "https://documents.worldcubeassociation.org/edudoc/delegate-handbook/delegate-handbook.pdf"
