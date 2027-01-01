@@ -83,8 +83,6 @@ None yet: the baseline has not been run.
 
 ## Limitations
 
-- **The 2027 Regulations are provisional.** They are pinned from the `draft` branch, because they
-  were not on `official` on 2027-01-01.
 - The five Handbook images, including the decision tree for incidents, are not ingested.
 - The Organizer Handbook and other WCA policies are out of scope, so `not_covered` means "not in
   these two documents".

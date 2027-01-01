@@ -2,11 +2,9 @@
 
 [regulations]
 repo = "thewca/wca-regulations"
-# PROVISIONAL: the 2027 Regulations, pinned from `draft`. They were not on `official` yet on
-# 2027-01-01. Once they are, pin the `official` commit, set the branch and provisional = false.
-branch = "draft"
+branch = "official"
 commit = "878551e740584fefb5cada0e689650791b74a2f1"
-provisional = true
+provisional = false
 path = "wca-regulations.md"
 url = "https://www.worldcubeassociation.org/regulations/"
 
