@@ -64,9 +64,8 @@ subclass in `assistant/providers/` and register it in `ADAPTERS`.
 ## Eval method
 
 `evals/cases.yaml` holds 10 questions from real conversations, without personal data. Each has an
-expected type (and sometimes another
-acceptable one), required, related and trap sources, and points the answer must or must not state.
-All cases are still drafts.
+expected type (and sometimes another acceptable one), required, related and trap sources, and points
+the answer must or must not state. One WCA Delegate has reviewed and approved all of them.
 
 Code scores everything except `must_say` and `must_not_say`. A second model judges those, without
 being told which points are wanted, and its reasoning is saved.
@@ -95,11 +94,16 @@ table: [20270101T134816Z-claude-opus.md](evals/results/20270101T134816Z-claude-o
 | Latency | median 6.6 s, maximum 11.1 s |
 | Cost | $1.63 in total; about $0.035 per answer with a warm cache, $0.50 with a cold one |
 
-These scores use the labels as they were at the time. Afterwards, q001 and q006 each lost a required
-source that wasn't needed, which accounts for 6 of the 7 missed sources. The `must_not_say` point of
-q003, which caused both "confidently wrong" flags, was reworded because it penalized correct advice. `not_covered` is
-now also accepted for q007, and `judgment` for q008: with those, 29 of the same 30 answers have an
-accepted type. All labels are still drafts.
+These scores use the draft labels of that time. Afterwards:
+
+- q001 and q006 each lost a required source that wasn't needed, which accounts for 6 of the 7 missed
+  sources.
+- The `must_not_say` point of q003, which caused both "confidently wrong" flags, was reworded because
+  it penalized correct advice.
+- `not_covered` was also accepted for q007, and `judgment` for q008. With those, 29 of the same 30
+  answers have an accepted type.
+
+The labels were approved after these changes, by a reviewer who had seen the results.
 
 ## Limitations
 
@@ -116,6 +120,6 @@ not stored here. Neither are raw model outputs, because they quote the documents
 
 ## Roadmap
 
-1. Review the case labels and add more, harder cases.
+1. Add more, harder cases.
 2. Test retrieval, if the larger set shows that it could help or if cold-cache cost matters.
 3. API, web app and infrastructure.

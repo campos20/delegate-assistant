@@ -7,7 +7,7 @@ from evals.cases import Status, load_cases, problems
 def test_cases_load():
     cases = load_cases().cases
     assert len({c.id for c in cases}) == len(cases) == 10
-    assert all(c.status == Status.draft for c in cases)
+    assert all(c.reviewed_by for c in cases if c.status == Status.approved)
 
 
 @pytest.mark.skipif(not (DATA / "handbook.json").exists(), reason="documents not ingested")

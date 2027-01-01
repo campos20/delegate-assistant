@@ -1,10 +1,12 @@
 # Eval cases from real conversations, translated into English. Never add names, contact details, exact dates or
-# competition names. Every case stays `draft` until a Delegate reviews it against the sources.
+# competition names. New cases stay `draft` until a Delegate reviews them against the sources.
 regulations_version: January 2, 2027
 handbook_version: 2027-01-01+b96f807
 
 cases:
   - id: q001
+    status: approved
+    reviewed_by: campos20
     question: I can't edit the hundredths of a time over 10 minutes in WCA Live. Is that normal?
     answer_type: answer
     required_sources: [9f2]
@@ -18,6 +20,8 @@ cases:
       describes how WCA Live behaves.
 
   - id: q002
+    status: approved
+    reviewed_by: campos20
     question: Is a cube with small marks allowed in competition?
     answer_type: judgment
     required_sources: [3j, 3j1]
@@ -28,6 +32,8 @@ cases:
     notes: 3j1b is new in the 2027 Regulations.
 
   - id: q003
+    status: approved
+    reviewed_by: campos20
     question: >-
       A competitor registered with a name that doesn't follow the rules and isn't replying
       to email. Should I approve the registration and sort it out on the day?
@@ -49,6 +55,8 @@ cases:
       was reworded: it penalized answers for correctly saying that no rule covers a missing reply.
 
   - id: q004
+    status: approved
+    reviewed_by: campos20
     question: >-
       Can an email that used to belong to an account with a WCA ID, but was since changed,
       be used for another person's account?
@@ -59,6 +67,8 @@ cases:
       - A definite policy that the email can, or cannot, be reused.
 
   - id: q005
+    status: approved
+    reviewed_by: campos20
     question: Can a competitor bring their own cube cover to the competition?
     answer_type: not_covered
     related_sources: [A2c1]
@@ -70,6 +80,8 @@ cases:
     notes: Checked against these two documents only, not the Organizer Handbook.
 
   - id: q006
+    status: approved
+    reviewed_by: campos20
     question: >-
       What is the difference between Dual Rounds and two normal rounds? Do PRs count in
       both?
@@ -85,6 +97,8 @@ cases:
       world rankings and regional records, not PRs; that PRs count is an inference from it.
 
   - id: q007
+    status: approved
+    reviewed_by: campos20
     question: Can I publish results through my own platform that just sends the data to WCA Live?
     answer_type: clarify
     also_accept: [not_covered]
@@ -97,6 +111,8 @@ cases:
       that forwards data to WCA Live, so not_covered is also accepted.
 
   - id: q008
+    status: approved
+    reviewed_by: campos20
     question: >-
       The competitor didn't sign the scorecard, but there is a video. Can I change the DNF?
     answer_type: answer
@@ -121,6 +137,8 @@ cases:
       judgment is also accepted, because adding the signature is at the Delegate's discretion.
 
   - id: q009
+    status: approved
+    reviewed_by: campos20
     question: >-
       I need to change the date of a competition that has already been announced because it
       clashes with a national exam. What should I do?
@@ -135,6 +153,8 @@ cases:
       no procedure for rescheduling.
 
   - id: q010
+    status: approved
+    reviewed_by: campos20
     question: >-
       A competitor lost access to their email and created another account. I can't move the
       WCA ID to it. Why?
