@@ -20,14 +20,14 @@ class Citation(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     source_id: str = Field(description="ID exactly as shown in the documents")
-    quote: str = Field(description="Exact, contiguous quote from that source, in English")
+    quote: str = Field(description="Exact, contiguous quote from that source")
 
 
 class Answer(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     answer_type: AnswerType
-    answer: str = Field(description="Short answer in the language of the question")
+    answer: str = Field(description="Short answer")
     citations: list[Citation]
     clarifying_question: str | None
     escalate_to: str | None = Field(description="WCA team to contact, if one must be involved")

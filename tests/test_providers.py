@@ -16,7 +16,7 @@ from assistant.schema import Answer
 OUTPUT = json.dumps(
     {
         "answer_type": "answer",
-        "answer": "Sim.",
+        "answer": "Yes.",
         "citations": [],
         "clarifying_question": None,
         "escalate_to": None,
@@ -141,7 +141,7 @@ def test_configuration_errors_are_clear(monkeypatch):
 def test_anthropic_request_and_usage(server, provider):
     server.reply = 200, message_reply()
     reply = ask(provider("claude-opus"), "docs", "question", Answer)
-    assert reply.output.answer == "Sim." and reply.model == "served-model"
+    assert reply.output.answer == "Yes." and reply.model == "served-model"
     assert reply.usage == Usage(input=10, cache_write=5, cache_read=80, output=7)
     path, body = server.requests[0]
     assert path == "/v1/messages"
@@ -153,7 +153,7 @@ def test_anthropic_request_and_usage(server, provider):
 def test_openai_request_and_usage(server, provider):
     server.reply = 200, response_reply()
     reply = ask(provider("gpt-sol"), "docs", "question", Answer)
-    assert reply.output.answer == "Sim." and reply.model == "served-model"
+    assert reply.output.answer == "Yes." and reply.model == "served-model"
     assert reply.usage == Usage(input=15, cache_write=5, cache_read=80, output=7)
     path, body = server.requests[0]
     assert path == "/responses"

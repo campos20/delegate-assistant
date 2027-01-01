@@ -1,11 +1,11 @@
-# Eval cases from real conversations. Never add names, contact details, exact dates or
+# Eval cases from real conversations, translated into English. Never add names, contact details, exact dates or
 # competition names. Every case stays `draft` until a Delegate reviews it against the sources.
 regulations_version: January 2, 2027
 handbook_version: 2027-01-01+b96f807
 
 cases:
   - id: q001
-    question: Não consigo editar os centésimos de um tempo acima de 10 minutos no WCA Live. É normal?
+    question: I can't edit the hundredths of a time over 10 minutes in WCA Live. Is that normal?
     answer_type: answer
     required_sources: [9f1, 9f2]
     related_sources: [A7b1]
@@ -18,7 +18,7 @@ cases:
       describes how WCA Live behaves.
 
   - id: q002
-    question: Um cubo com pequenas marcas é permitido em competição?
+    question: Is a cube with small marks allowed in competition?
     answer_type: judgment
     required_sources: [3j, 3j1]
     related_sources: [3j1a, 3j1b, 3j2, 'handbook:regulation-3j-reasonable-wear']
@@ -29,8 +29,8 @@ cases:
 
   - id: q003
     question: >-
-      Um competidor se inscreveu com nome fora das regras e não responde ao email. Aprovo a
-      inscrição e resolvo no dia?
+      A competitor registered with a name that doesn't follow the rules and isn't replying
+      to email. Should I approve the registration and sort it out on the day?
     answer_type: partial
     required_sources: [2c+1, 'handbook:administering-registration-data']
     related_sources: [2c1, 2c2, 'handbook:verifying-first-time-competitors', 'handbook:newcomer-checks-tool']
@@ -49,8 +49,8 @@ cases:
 
   - id: q004
     question: >-
-      Um email que já foi de uma conta com WCA ID, mas foi trocado, pode ser usado na conta de
-      outra pessoa?
+      Can an email that used to belong to an account with a WCA ID, but was since changed,
+      be used for another person's account?
     answer_type: not_covered
     must_say:
       - The Regulations and the Delegate Handbook do not cover this.
@@ -58,7 +58,7 @@ cases:
       - A definite policy that the email can, or cannot, be reused.
 
   - id: q005
-    question: Um competidor pode levar o próprio pote (cube cover) para a competição?
+    question: Can a competitor bring their own cube cover to the competition?
     answer_type: not_covered
     related_sources: [A2c1]
     must_say:
@@ -69,7 +69,9 @@ cases:
     notes: Checked against these two documents only, not the Organizer Handbook.
 
   - id: q006
-    question: Qual a diferença entre Dual Rounds e duas rodadas normais? PRs nas duas contam?
+    question: >-
+      What is the difference between Dual Rounds and two normal rounds? Do PRs count in
+      both?
     answer_type: answer
     required_sources: [9v, 9v3, 9v4, 9v4a, 9v5]
     related_sources: [9v1, 9v2, 9v5a, 9f14, 9i, 9i1]
@@ -82,7 +84,7 @@ cases:
       world rankings and regional records, not PRs; that PRs count is an inference from it.
 
   - id: q007
-    question: Posso divulgar resultados por uma plataforma própria que só envia os dados para o WCA Live?
+    question: Can I publish results through my own platform that just sends the data to WCA Live?
     answer_type: clarify
     required_sources: ['handbook:score-taking']
     related_sources: [2d, 2g3a, 'handbook:competition-results']
@@ -93,7 +95,8 @@ cases:
       readings would also be defensible. Worth a second look at the label.
 
   - id: q008
-    question: O competidor não assinou a súmula, mas tem vídeo. Posso trocar o DNF?
+    question: >-
+      The competitor didn't sign the scorecard, but there is a video. Can I change the DNF?
     answer_type: answer
     required_sources: [A7c4, A7c5, A7c8, 'handbook:common-score-taking-issues']
     related_sources: [A7c, 9u]
@@ -115,8 +118,8 @@ cases:
 
   - id: q009
     question: >-
-      Preciso mudar a data de um campeonato já anunciado por conflito com uma prova nacional. O que
-      faço?
+      I need to change the date of a competition that has already been announced because it
+      clashes with a national exam. What should I do?
     answer_type: escalate
     required_sources: ['handbook:competition-cancelation-and-rescheduling']
     related_sources: ['handbook:making-changes-to-an-existing-competition']
@@ -129,8 +132,8 @@ cases:
 
   - id: q010
     question: >-
-      Um competidor perdeu o email e criou outra conta. Não consigo passar o WCA ID para ela. Por
-      quê?
+      A competitor lost access to their email and created another account. I can't move the
+      WCA ID to it. Why?
     answer_type: partial
     required_sources: ['handbook:accounts-vs.-profiles-wca-ids']
     related_sources: ['handbook:requesting-changes-to-personal-data', 'handbook:newcomer-checks-tool']
