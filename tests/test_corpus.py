@@ -35,7 +35,7 @@ def corpus(*ids):
             commit="c",
             provisional=False,
             notes="Notes.",
-            articles={},
+            articles={"2": "Testing"},
             regulations=records,
         ),
         handbook=Handbook(version="v", commit="c", sections=[section]),
