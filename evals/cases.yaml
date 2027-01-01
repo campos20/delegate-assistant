@@ -1,0 +1,143 @@
+# Eval cases from real conversations. Never add names, contact details, exact dates or
+# competition names. Every case stays `draft` until a Delegate reviews it against the sources.
+regulations_version: January 2, 2027
+handbook_version: 2027-01-01+b96f807
+
+cases:
+  - id: q001
+    question: Não consigo editar os centésimos de um tempo acima de 10 minutos no WCA Live. É normal?
+    answer_type: answer
+    required_sources: [9f1, 9f2]
+    related_sources: [A7b1]
+    must_say:
+      - Yes, this is expected.
+      - Single results of 10 minutes or more are truncated to seconds, not rounded.
+      - Averages and means over 10 minutes are rounded to the nearest second.
+    notes: >-
+      9f2 settles the question on its own; 9f1 covers results under 10 minutes. Neither document
+      describes how WCA Live behaves.
+
+  - id: q002
+    question: Um cubo com pequenas marcas é permitido em competição?
+    answer_type: judgment
+    required_sources: [3j, 3j1]
+    related_sources: [3j1a, 3j1b, 3j2, 'handbook:regulation-3j-reasonable-wear']
+    must_say:
+      - It depends on whether the marks significantly distinguish a piece from similar pieces.
+      - Reasonable wear is permitted at the discretion of the WCA Delegate.
+    notes: 3j1b is new in the 2027 Regulations.
+
+  - id: q003
+    question: >-
+      Um competidor se inscreveu com nome fora das regras e não responde ao email. Aprovo a
+      inscrição e resolvo no dia?
+    answer_type: partial
+    required_sources: [2c+1, 'handbook:administering-registration-data']
+    related_sources: [2c1, 2c2, 'handbook:verifying-first-time-competitors', 'handbook:newcomer-checks-tool']
+    must_say:
+      - The name must follow the name requirements, and last names must be legal last names.
+      - >-
+        The correction can be noted for the check-in table and made at the competition, at the
+        latest when submitting the results.
+      - The sources do not say whether to approve the registration before the name is corrected.
+    must_not_say:
+      - The sources say nothing about what to do when the competitor does not reply.
+    notes: >-
+      CORRECTED key point. The original said that what to do without a reply may not be covered,
+      but the Handbook allows either an email or a correction noted for check-in. 2c+1 applies to
+      first-time competitors; 2c2 applies to returning ones.
+
+  - id: q004
+    question: >-
+      Um email que já foi de uma conta com WCA ID, mas foi trocado, pode ser usado na conta de
+      outra pessoa?
+    answer_type: not_covered
+    must_say:
+      - The Regulations and the Delegate Handbook do not cover this.
+    must_not_say:
+      - A definite policy that the email can, or cannot, be reused.
+
+  - id: q005
+    question: Um competidor pode levar o próprio pote (cube cover) para a competição?
+    answer_type: not_covered
+    related_sources: [A2c1]
+    must_say:
+      - Neither document says who supplies the cover.
+      - Any cover used must completely hide the puzzle.
+    must_not_say:
+      - A definite rule that competitors may, or may not, bring their own cover.
+    notes: Checked against these two documents only, not the Organizer Handbook.
+
+  - id: q006
+    question: Qual a diferença entre Dual Rounds e duas rodadas normais? PRs nas duas contam?
+    answer_type: answer
+    required_sources: [9v, 9v3, 9v4, 9v4a, 9v5]
+    related_sources: [9v1, 9v2, 9v5a, 9f14, 9i, 9i1]
+    must_say:
+      - The ranking is based on the better result of either round.
+      - No competitors are eliminated between the two rounds.
+      - Results from both rounds are recorded and count for rankings and records.
+    notes: >-
+      CORRECTED reference. Records are in 9v4a (added to the required sources), not 9v5. 9v4a names
+      world rankings and regional records, not PRs; that PRs count is an inference from it.
+
+  - id: q007
+    question: Posso divulgar resultados por uma plataforma própria que só envia os dados para o WCA Live?
+    answer_type: clarify
+    required_sources: ['handbook:score-taking']
+    related_sources: [2d, 2g3a, 'handbook:competition-results']
+    must_say:
+      - Asks whether the platform replaces score-taking or only displays results.
+    notes: >-
+      The Handbook allows "WCA Live or another score-taking software", so an answer covering both
+      readings would also be defensible. Worth a second look at the label.
+
+  - id: q008
+    question: O competidor não assinou a súmula, mas tem vídeo. Posso trocar o DNF?
+    answer_type: answer
+    required_sources: [A7c4, A7c5, A7c8, 'handbook:common-score-taking-issues']
+    related_sources: [A7c, 9u]
+    trap_sources: [11f]
+    must_say:
+      - Video cannot replace the missing signature.
+      - >-
+        The signature may be added before the end of the competition, at the discretion of the WCA
+        Delegate.
+      - >-
+        If it was missed because of inexperience, it may be added at any time, at the discretion of
+        the WCA Delegate.
+    must_not_say:
+      - The video alone is enough to replace the DNF with the time.
+    notes: >-
+      CORRECTED key point and sources. Added A7c4 (why it is a DNF). A7c8 has no deadline and also
+      accepts an attestation when signing is no longer possible. Second trap: the same Handbook
+      section accepts video for times that are not written clearly, which is a different issue.
+
+  - id: q009
+    question: >-
+      Preciso mudar a data de um campeonato já anunciado por conflito com uma prova nacional. O que
+      faço?
+    answer_type: escalate
+    required_sources: ['handbook:competition-cancelation-and-rescheduling']
+    related_sources: ['handbook:making-changes-to-an-existing-competition']
+    must_say:
+      - Delegates are expected to keep the announced date.
+      - Contact the WCAT before telling competitors anything.
+    notes: >-
+      The "contact the WCAT first" text is about cancelation. Despite its title, the section gives
+      no procedure for rescheduling.
+
+  - id: q010
+    question: >-
+      Um competidor perdeu o email e criou outra conta. Não consigo passar o WCA ID para ela. Por
+      quê?
+    answer_type: partial
+    required_sources: ['handbook:accounts-vs.-profiles-wca-ids']
+    related_sources: ['handbook:requesting-changes-to-personal-data', 'handbook:newcomer-checks-tool']
+    must_say:
+      - Delegates can usually move a WCA ID from one account to another.
+      - The personal data in both accounts must match.
+      - Exceptions must be handled by the WRT.
+    notes: >-
+      The relevant text is under "Accounts vs. Profiles"; its parent section "Managing WCA User
+      Accounts" is empty. The sources give possible causes, not a diagnosis.
