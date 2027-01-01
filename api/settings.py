@@ -12,7 +12,7 @@ class Settings:
     session_secret: str
     table: str | None = None  # DynamoDB table; None keeps the limits in memory
     monthly_budget_usd: float = 10.0
-    user_daily_questions: int = 20
+    user_daily_questions: int = 5
 
     def __post_init__(self):
         if len(self.session_secret) < 32:
@@ -38,7 +38,7 @@ def load_settings() -> Settings:
         session_secret=env["SESSION_SECRET"],
         table=env.get("TABLE"),
         monthly_budget_usd=float(env.get("MONTHLY_BUDGET_USD", "10")),
-        user_daily_questions=int(env.get("USER_DAILY_QUESTIONS", "20")),
+        user_daily_questions=int(env.get("USER_DAILY_QUESTIONS", "5")),
     )
 
 

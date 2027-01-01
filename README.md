@@ -74,7 +74,7 @@ subclass in `assistant/providers/` and register it in `ADAPTERS`.
 Users log in with the WCA website. Only accounts with a current Delegate status get in, including
 Trainee Delegates. The status is checked at login, and a session lasts 12 hours.
 
-Each user gets 20 questions a day, and all users together share $10 of model spending a month. Both
+Each user gets 5 questions a day, and all users together share $10 of model spending a month. Both
 limits follow UTC dates and can be changed. The worst-case cost is reserved before each question,
 so simultaneous questions can't exceed the budget. The budget covers only model calls, not AWS.
 

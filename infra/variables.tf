@@ -16,5 +16,5 @@ variable "monthly_budget_usd" {
 
 variable "user_daily_questions" {
   type    = number
-  default = 20
+  default = 5
 }
