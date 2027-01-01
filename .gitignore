@@ -1,0 +1,9 @@
+# WCA documents have no published licence: download at ingest time, never commit.
+/data/
+# Raw model outputs quote those documents.
+/evals/results/raw/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.env
