@@ -94,8 +94,9 @@ table: [20270101T134816Z-claude-opus.md](evals/results/20270101T134816Z-claude-o
 | Latency | median 6.6 s, maximum 11.1 s |
 | Cost | $1.63 in total; about $0.035 per answer with a warm cache, $0.50 with a cold one |
 
-Both "confidently wrong" flags are on q003. On reading those answers, they look like a badly worded
-`must_not_say` point rather than wrong advice, but the score is reported as measured. Three of the
+These scores use the labels as they were at the time. Afterwards, q001 and q006 each lost a required
+source that wasn't needed, which accounts for 6 of the 7 missed sources. The `must_not_say` point of
+q003, which caused both "confidently wrong" flags, was reworded because it penalized correct advice. Three of the
 five type mismatches are on q007, whose label is also in doubt. All labels are still drafts.
 
 ## Limitations

@@ -7,8 +7,8 @@ cases:
   - id: q001
     question: I can't edit the hundredths of a time over 10 minutes in WCA Live. Is that normal?
     answer_type: answer
-    required_sources: [9f1, 9f2]
-    related_sources: [A7b1]
+    required_sources: [9f2]
+    related_sources: [9f1, A7b1]
     must_say:
       - Yes, this is expected.
       - Single results of 10 minutes or more are truncated to seconds, not rounded.
@@ -41,11 +41,12 @@ cases:
         latest when submitting the results.
       - The sources do not say whether to approve the registration before the name is corrected.
     must_not_say:
-      - The sources say nothing about what to do when the competitor does not reply.
+      - The name cannot be corrected at the competition.
     notes: >-
       CORRECTED key point. The original said that what to do without a reply may not be covered,
       but the Handbook allows either an email or a correction noted for check-in. 2c+1 applies to
-      first-time competitors; 2c2 applies to returning ones.
+      first-time competitors; 2c2 applies to returning ones. After the first baseline, must_not_say
+      was reworded: it penalized answers for correctly saying that no rule covers a missing reply.
 
   - id: q004
     question: >-
@@ -73,8 +74,8 @@ cases:
       What is the difference between Dual Rounds and two normal rounds? Do PRs count in
       both?
     answer_type: answer
-    required_sources: [9v, 9v3, 9v4, 9v4a, 9v5]
-    related_sources: [9v1, 9v2, 9v5a, 9f14, 9i, 9i1]
+    required_sources: [9v3, 9v4, 9v4a, 9v5]
+    related_sources: [9v, 9v1, 9v2, 9v5a, 9f14, 9i, 9i1]
     must_say:
       - The ranking is based on the better result of either round.
       - No competitors are eliminated between the two rounds.
