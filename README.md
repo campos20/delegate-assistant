@@ -19,8 +19,9 @@ a product.
 1. `ingest/` downloads pinned versions of the Regulations and the Delegate Handbook, and splits
    them into one record per Regulation and per Handbook section. It fails on duplicate IDs, missing
    parents, broken references or lost text.
-2. `assistant/` sends both complete documents and the question to Claude. There is no retrieval:
-   this is the baseline that retrieval would have to beat.
+2. `assistant/` sends both complete documents and the question to a language model from the
+   provider you choose. There is no retrieval: this is the baseline that retrieval would have to
+   beat.
 3. The model returns a type (`answer`, `partial`, `judgment`, `clarify`, `not_covered` or
    `escalate`), a short answer, and citations with exact quotes. Code then checks that every cited
    ID exists and that every quote appears in that source.
@@ -38,11 +39,27 @@ uv run python -m ingest          # download and parse the documents into data/
 uv run pytest                    # includes the full-document checks once data/ exists
 
 export ANTHROPIC_API_KEY=...
-uv run python -m evals.run          # count tokens and estimate the cost; makes no paid calls
-uv run python -m evals.run --spend  # paid: 10 cases, 3 runs each
+uv run python -m evals.run                  # estimate the cost, without asking any question
+uv run python -m evals.run --spend          # paid: 10 cases, 3 runs each
+uv run python -m evals.run --model gpt-sol  # the same, with another model
 ```
 
-Versions are pinned in `ingest/sources.toml`, and models and prices in `config.toml`.
+Document versions are pinned in `ingest/sources.toml`.
+
+### Choosing a model
+
+`config.toml` defines the model profiles, and which one answers and which one judges.
+
+| Provider | Profiles | Key |
+|---|---|---|
+| Anthropic | `claude-opus` (default), `claude-sonnet` (default judge) | `ANTHROPIC_API_KEY` |
+| OpenAI | `gpt-astra`, `gpt-sol` | `OPENAI_API_KEY` |
+
+The judge stays the same when you change `--model`, so that results remain comparable. It needs its
+own provider's key; use `--judge` to change it.
+
+To add another model, add a profile to `config.toml`. To add another provider, write a `Provider`
+subclass in `assistant/providers/` and register it in `ADAPTERS`.
 
 ## Eval method
 
@@ -72,7 +89,7 @@ None yet: the baseline has not been run.
 - The Organizer Handbook and other WCA policies are out of scope, so `not_covered` means "not in
   these two documents".
 - Link targets are removed from the text given to the model.
-- Questions are sent to the Anthropic API. Don't include competitors' personal data.
+- Questions are sent to the provider you choose. Don't include competitors' personal data.
 
 ## Document licences
 

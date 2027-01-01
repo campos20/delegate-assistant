@@ -5,6 +5,7 @@ description = "Unofficial assistant that helps WCA Delegates find the right rule
 requires-python = ">=3.12"
 dependencies = [
     "anthropic>=2.25,<3",
+    "openai>=3.77,<4",
     "pydantic>=2.10",
     "pypdf>=5",
     "pyyaml>=6",

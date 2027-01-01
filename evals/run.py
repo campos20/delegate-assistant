@@ -1,23 +1,24 @@
 """Eval runner.
 
-uv run python -m evals.run            count tokens and print the estimated cost (free)
-uv run python -m evals.run --spend    run the paid eval
+uv run python -m evals.run                     print the estimated cost, without asking anything
+uv run python -m evals.run --spend             run the paid eval
+uv run python -m evals.run --model gpt-sol     use another model profile from config.toml
 """
 
 import argparse
 import json
-import os
 from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 from statistics import median
 
-import anthropic
 from pydantic import BaseModel
 
 from assistant.corpus import Corpus
-from assistant.model import ModelConfig, Reply, Usage, ask, count_tokens, load_config
+from assistant.model import Reply, ask, load_config
 from assistant.prompt import build_system, build_user, prompt_hash
+from assistant.providers import create_provider
+from assistant.providers.base import ModelConfig, Provider, ProviderError, Usage
 from assistant.schema import Answer
 from evals import judge
 from evals.cases import Case, load_cases, problems
@@ -36,13 +37,13 @@ class Run(BaseModel):
     score: Score | None
 
 
-def run_case(client, case: Case, n: int, system: str, corpus: Corpus, main_config, judge_config):
-    reply = ask(client, main_config, system, build_user(case.question), Answer)
+def run_case(
+    assistant: Provider, jury: Provider, case: Case, n: int, system: str, corpus: Corpus
+) -> Run:
+    reply = ask(assistant, system, build_user(case.question), Answer)
     if reply.output is None:
         return Run(case_id=case.id, run=n, reply=reply, judge_reply=None, score=None)
-    judge_reply = ask(
-        client, judge_config, judge.SYSTEM, judge.build_user(case, reply.output), judge.Judgments
-    )
+    judge_reply = ask(jury, judge.SYSTEM, judge.build_user(case, reply.output), judge.Judgments)
     judgments = judge.match(case, judge_reply.output) if judge_reply.output else None
     return Run(
         case_id=case.id,
@@ -53,9 +54,11 @@ def run_case(client, case: Case, n: int, system: str, corpus: Corpus, main_confi
     )
 
 
-def estimate(client, cases: list[Case], runs: int, system: str, main: ModelConfig, jury):
+def estimate(assistant: Provider, jury: ModelConfig, cases: list[Case], runs: int, system: str):
     """Print the expected cost, assuming the cached prompt is written once and then read."""
-    tokens = count_tokens(client, main, system, build_user(cases[0].question), Answer)
+    main = assistant.config
+    user = build_user(cases[0].question)
+    tokens = assistant.count_tokens(system, user, Answer)
     calls = len(cases) * runs
     cached = Usage(
         cache_write=tokens,
@@ -65,7 +68,8 @@ def estimate(client, cases: list[Case], runs: int, system: str, main: ModelConfi
     uncached = Usage(input=tokens * calls, output=cached.output)
     judging = Usage(input=1500 * calls, output=ASSUMED_OUTPUT["judge"] * calls)
     judge_cost = judging.cost(jury.prices)
-    print(f"{main.model}: {tokens:,} prompt tokens (measured), {calls} calls")
+    print(f"{main.provider} {main.model}: {calls} calls, judged by {jury.model}")
+    print(f"Prompt tokens per call: {tokens:,} (counted by the provider)")
     print(f"Estimated cost with caching: ${cached.cost(main.prices) + judge_cost:.2f}")
     print(f"If caching fails entirely:   ${uncached.cost(main.prices) + judge_cost:.2f}")
     print(f"Assumes output tokens per call: {ASSUMED_OUTPUT} (not measured)")
@@ -154,6 +158,7 @@ def markdown(summary: dict) -> str:
             for k in (
                 "model",
                 "effort",
+                "judge_provider",
                 "judge_model",
                 "prompt_hash",
                 "regulations_version",
@@ -177,6 +182,8 @@ def markdown(summary: dict) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--spend", action="store_true", help="make the paid calls")
+    parser.add_argument("--model", help="model profile for the assistant")
+    parser.add_argument("--judge", help="model profile for the judge")
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--case", action="append", help="only this case (repeatable)")
     args = parser.parse_args()
@@ -187,19 +194,19 @@ def main() -> None:
     cases = [c for c in case_set.cases if not args.case or c.id in args.case]
     if not cases or args.runs < 1:
         raise SystemExit("Nothing to run")
-    main_config, judge_config = load_config("assistant"), load_config("judge")
+    main_config = load_config("assistant", args.model)
+    judge_config = load_config("judge", args.judge)
     system = build_system(corpus)
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        raise SystemExit("Set ANTHROPIC_API_KEY first (counting tokens is free but needs it)")
-    client = anthropic.Anthropic()
+    assistant = create_provider(main_config)
 
-    estimate(client, cases, args.runs, system, main_config, judge_config)
+    estimate(assistant, judge_config, cases, args.runs, system)
     if not args.spend:
-        print("No paid calls made. Add --spend to run.")
+        print("No questions asked. Add --spend to run.")
         return
+    jury = create_provider(judge_config)
 
     now = datetime.now(UTC)
-    stamp = now.strftime("%Y%m%dT%H%M%SZ")
+    stamp = f"{now:%Y%m%dT%H%M%SZ}-{main_config.name}"
     raw_path = RESULTS / "raw" / f"{stamp}.jsonl"
     raw_path.parent.mkdir(parents=True, exist_ok=True)
     runs = []
@@ -207,7 +214,7 @@ def main() -> None:
     with raw_path.open("w") as raw:
         for n in range(1, args.runs + 1):
             for case in cases:
-                result = run_case(client, case, n, system, corpus, main_config, judge_config)
+                result = run_case(assistant, jury, case, n, system, corpus)
                 runs.append(result)
                 raw.write(result.model_dump_json() + "\n")
                 raw.flush()
@@ -219,8 +226,10 @@ def main() -> None:
         runs,
         {
             "date": now.isoformat(timespec="seconds"),
+            "provider": main_config.provider,
             "model": main_config.model,
             "effort": main_config.effort,
+            "judge_provider": judge_config.provider,
             "judge_model": judge_config.model,
             "prompt_hash": prompt_hash(system),
             "regulations_version": corpus.regulations.version,
@@ -236,4 +245,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except ProviderError as e:
+        raise SystemExit(f"Error: {e}") from None

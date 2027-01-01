@@ -1,13 +1,19 @@
-"""Scoring, judge mapping and the runner, with a fake API client."""
+"""Scoring, judge mapping and the runner, with a fake provider."""
 
 import json
-from types import SimpleNamespace
 
-import anthropic
 import pytest
 
-from assistant.model import ModelConfig, Prices, Usage, ask
+from assistant.model import ask
 from assistant.prompt import build_system, build_user
+from assistant.providers.base import (
+    Completion,
+    ModelConfig,
+    Prices,
+    Provider,
+    ProviderError,
+    Usage,
+)
 from assistant.schema import Answer, check_citations
 from evals import judge
 from evals.cases import Case
@@ -16,9 +22,10 @@ from evals.score import score
 from tests.test_corpus import corpus
 
 CONFIG = ModelConfig(
+    name="test",
+    provider="fake",
     model="m",
     effort="low",
-    max_tokens=10,
     prices=Prices(input=1, cache_write=2, cache_read=0.1, output=10),
 )
 CASE = Case(
@@ -59,23 +66,22 @@ CORPUS = corpus("2c", "2d", "3a")
 GOOD = ("stated", "stated", "missing")
 
 
-def fake_client(*outputs, stop_reason="end_turn"):
-    replies = iter(outputs)
-    usage = SimpleNamespace(
-        input_tokens=10,
-        cache_creation_input_tokens=None,
-        cache_read_input_tokens=100,
-        output_tokens=5,
-    )
+class FakeProvider(Provider):
+    """Returns the given outputs in order; raises those that are exceptions."""
 
-    def create(**_):
-        content = [
-            SimpleNamespace(type="thinking"),
-            SimpleNamespace(type="text", text=next(replies)),
-        ]
-        return SimpleNamespace(model="m", usage=usage, stop_reason=stop_reason, content=content)
+    def __init__(self, *outputs, error=None):
+        super().__init__(CONFIG)
+        self.outputs, self.error = iter(outputs), error
 
-    return SimpleNamespace(messages=SimpleNamespace(create=create))
+    def complete(self, system, user, schema):
+        output = next(self.outputs)
+        if isinstance(output, Exception):
+            raise output
+        usage = Usage(input=10, cache_read=100, output=5)
+        return Completion(text=output, error=self.error, model="m", usage=usage)
+
+    def count_tokens(self, system, user, schema):
+        return 1
 
 
 def test_citation_checks():
@@ -120,12 +126,18 @@ def test_judge_must_cover_every_point():
 
 
 def test_ask_reports_failures_and_cost():
-    refused = ask(fake_client("", stop_reason="refusal"), CONFIG, "s", "u", Answer)
-    assert refused.output is None and refused.error == "stop_reason: refusal"
-    broken = ask(fake_client("{"), CONFIG, "s", "u", Answer)
+    refused = ask(FakeProvider("", error="refusal"), "s", "u", Answer)
+    assert refused.output is None and refused.error == "refusal"
+    broken = ask(FakeProvider("{"), "s", "u", Answer)
     assert broken.output is None and broken.error.startswith("invalid output")
     assert broken.cost == pytest.approx((10 * 1 + 100 * 0.1 + 5 * 10) / 1e6)
     assert Usage(cache_write=1_000_000).cost(CONFIG.prices) == 2
+
+
+def test_only_fatal_provider_errors_stop_a_run():
+    assert ask(FakeProvider(ProviderError("timeout")), "s", "u", Answer).error == "timeout"
+    with pytest.raises(ProviderError):
+        ask(FakeProvider(ProviderError("bad key", fatal=True)), "s", "u", Answer)
 
 
 def test_run_and_report():
@@ -136,11 +148,13 @@ def test_run_and_report():
             ]
         }
     )
-    client = fake_client(answer().model_dump_json(), judged, "{")
-    runs = [run_case(client, CASE, n, "s", CORPUS, CONFIG, CONFIG) for n in (1, 2)]
+    assistant, jury = FakeProvider(answer().model_dump_json(), "{"), FakeProvider(judged)
+    runs = [run_case(assistant, jury, CASE, n, "s", CORPUS) for n in (1, 2)]
     meta = dict.fromkeys(
         [
             "date",
+            "provider",
+            "judge_provider",
             "model",
             "effort",
             "judge_model",
@@ -167,12 +181,3 @@ def test_question_cannot_close_its_tag():
 def test_system_prompt_lists_every_source():
     system = build_system(CORPUS)
     assert all(f"[{source_id}]" in system for source_id in CORPUS.texts)
-
-
-def test_api_errors_become_failed_runs():
-    def create(**_):
-        raise anthropic.APIConnectionError(request=None)
-
-    client = SimpleNamespace(messages=SimpleNamespace(create=create))
-    reply = ask(client, CONFIG, "s", "u", Answer)
-    assert reply.output is None and reply.error.startswith("APIConnectionError")
