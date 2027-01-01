@@ -7,17 +7,9 @@ import yaml
 from pydantic import BaseModel, ConfigDict
 
 from assistant.corpus import Corpus
+from assistant.schema import AnswerType
 
 CASES_PATH = Path(__file__).parent / "cases.yaml"
-
-
-class AnswerType(StrEnum):
-    answer = "answer"
-    partial = "partial"
-    judgment = "judgment"
-    clarify = "clarify"
-    not_covered = "not_covered"
-    escalate = "escalate"
 
 
 class Status(StrEnum):

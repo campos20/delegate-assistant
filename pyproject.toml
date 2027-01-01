@@ -3,7 +3,12 @@ name = "delegate-assistant"
 version = "0.1.0"
 description = "Unofficial assistant that helps WCA Delegates find the right rule"
 requires-python = ">=3.12"
-dependencies = ["pydantic>=2.10", "pypdf>=5", "pyyaml>=6"]
+dependencies = [
+    "anthropic>=2.25,<3",
+    "pydantic>=2.10",
+    "pypdf>=5",
+    "pyyaml>=6",
+]
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.9"]
