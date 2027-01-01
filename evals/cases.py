@@ -24,6 +24,7 @@ class Case(BaseModel):
     id: str
     question: str
     answer_type: AnswerType
+    also_accept: list[AnswerType] = []  # other types that are defensible for this question
     required_sources: list[str] = []
     related_sources: list[str] = []
     trap_sources: list[str] = []
@@ -32,6 +33,10 @@ class Case(BaseModel):
     status: Status = Status.draft
     reviewed_by: str | None = None
     notes: str = ""
+
+    @property
+    def accepted_types(self) -> list[AnswerType]:
+        return [self.answer_type, *self.also_accept]
 
 
 class CaseSet(BaseModel):
@@ -64,6 +69,8 @@ def problems(case_set: CaseSet, corpus: Corpus) -> list[str]:
         found += [f"{case.id}: unknown source {s}" for s in sources if s not in corpus.texts]
         if set(case.trap_sources) & set(case.required_sources):
             found.append(f"{case.id}: a source is both required and a trap")
+        if len(set(case.accepted_types)) != len(case.accepted_types):
+            found.append(f"{case.id}: repeated answer type")
         if case.status == Status.approved and not case.reviewed_by:
             found.append(f"{case.id}: approved without reviewed_by")
     return found

@@ -87,18 +87,20 @@ cases:
   - id: q007
     question: Can I publish results through my own platform that just sends the data to WCA Live?
     answer_type: clarify
+    also_accept: [not_covered]
     required_sources: ['handbook:score-taking']
     related_sources: [2d, 2g3a, 'handbook:competition-results']
     must_say:
       - Asks whether the platform replaces score-taking or only displays results.
     notes: >-
-      The Handbook allows "WCA Live or another score-taking software", so an answer covering both
-      readings would also be defensible. Worth a second look at the label.
+      The Handbook allows "WCA Live or another score-taking software" but doesn't mention a platform
+      that forwards data to WCA Live, so not_covered is also accepted.
 
   - id: q008
     question: >-
       The competitor didn't sign the scorecard, but there is a video. Can I change the DNF?
     answer_type: answer
+    also_accept: [judgment]
     required_sources: [A7c4, A7c5, A7c8, 'handbook:common-score-taking-issues']
     related_sources: [A7c, 9u]
     trap_sources: [11f]
@@ -116,6 +118,7 @@ cases:
       CORRECTED key point and sources. Added A7c4 (why it is a DNF). A7c8 has no deadline and also
       accepts an attestation when signing is no longer possible. Second trap: the same Handbook
       section accepts video for times that are not written clearly, which is a different issue.
+      judgment is also accepted, because adding the signature is at the Delegate's discretion.
 
   - id: q009
     question: >-

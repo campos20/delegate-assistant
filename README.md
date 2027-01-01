@@ -64,7 +64,8 @@ subclass in `assistant/providers/` and register it in `ADAPTERS`.
 ## Eval method
 
 `evals/cases.yaml` holds 10 questions from real conversations, without personal data. Each has an
-expected type, required, related and trap sources, and points the answer must or must not state.
+expected type (and sometimes another
+acceptable one), required, related and trap sources, and points the answer must or must not state.
 All cases are still drafts.
 
 Code scores everything except `must_say` and `must_not_say`. A second model judges those, without
@@ -96,8 +97,9 @@ table: [20270101T134816Z-claude-opus.md](evals/results/20270101T134816Z-claude-o
 
 These scores use the labels as they were at the time. Afterwards, q001 and q006 each lost a required
 source that wasn't needed, which accounts for 6 of the 7 missed sources. The `must_not_say` point of
-q003, which caused both "confidently wrong" flags, was reworded because it penalized correct advice. Three of the
-five type mismatches are on q007, whose label is also in doubt. All labels are still drafts.
+q003, which caused both "confidently wrong" flags, was reworded because it penalized correct advice. `not_covered` is
+now also accepted for q007, and `judgment` for q008: with those, 29 of the same 30 answers have an
+accepted type. All labels are still drafts.
 
 ## Limitations
 

@@ -112,6 +112,13 @@ def test_confidently_wrong(kind, expected, points, wrong):
     assert score(case, answer(kind), CORPUS, verdicts(*points)).confidently_wrong is wrong
 
 
+def test_also_accepted_types():
+    case = CASE.model_copy(update={"answer_type": "clarify", "also_accept": ["answer"]})
+    accepted = score(case, answer("answer"), CORPUS, verdicts(*GOOD))
+    assert accepted.type_correct and not accepted.confidently_wrong
+    assert not score(case, answer("partial"), CORPUS, verdicts(*GOOD)).type_correct
+
+
 def test_trap_fails_only_with_a_wrong_conclusion():
     cited = answer(sources=("2c", "3a"))
     fine = score(CASE, cited, CORPUS, verdicts(*GOOD))

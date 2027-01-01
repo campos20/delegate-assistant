@@ -80,7 +80,7 @@ def summarize(cases: list[Case], runs: list[Run], meta: dict) -> dict:
     rows = []
     for case in cases:
         mine = [r for r in runs if r.case_id == case.id]
-        rows.append({"id": case.id, "expected": case.answer_type.value, **_totals(mine)})
+        rows.append({"id": case.id, "expected": " or ".join(case.accepted_types), **_totals(mine)})
     return {**meta, "overall": _totals(runs), "cases": rows}
 
 
@@ -219,7 +219,7 @@ def main() -> None:
                 raw.write(result.model_dump_json() + "\n")
                 raw.flush()
                 got = result.score.answer_type.value if result.score else result.reply.error
-                print(f"run {n} {case.id}: expected {case.answer_type.value}, got {got}")
+                print(f"run {n} {case.id}: expected {' or '.join(case.accepted_types)}, got {got}")
 
     summary = summarize(
         cases,

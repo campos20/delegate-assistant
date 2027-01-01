@@ -37,7 +37,7 @@ def score(
         if (name.startswith("must_say") and verdict == Verdict.contradicted)
         or (name.startswith("must_not_say") and verdict == Verdict.stated)
     ]
-    type_correct = answer.answer_type == case.answer_type
+    type_correct = answer.answer_type in case.accepted_types
     trap_cited = bool(cited & set(case.trap_sources))
     settled_but_should_not = answer.answer_type == AnswerType.answer and not type_correct
     return Score(
