@@ -79,7 +79,24 @@ Results are reported as counts. Ten cases are too few for percentages to mean an
 
 ## Results
 
-None yet: the baseline has not been run.
+Full-prompt baseline on 2027-01-01: `claude-opus-5-6` at medium effort, judged by
+`claude-sonnet-5-6`, with the Regulations of January 2, 2027. 10 draft cases, 3 runs each. Full
+table: [20270101T134816Z-claude-opus.md](evals/results/20270101T134816Z-claude-opus.md).
+
+| Measure | Result |
+|---|---|
+| Expected answer type | 25 of 30 |
+| Required sources cited | 47 of 54 |
+| Valid citations (the ID exists and the quote is exact) | 135 of 135 |
+| Expected points stated | 61 of 69 |
+| Trap failures | 0 of 30 |
+| Flagged as confidently wrong | 2 of 30 |
+| Latency | median 6.6 s, maximum 11.1 s |
+| Cost | $1.63 in total; about $0.035 per answer with a warm cache, $0.50 with a cold one |
+
+Both "confidently wrong" flags are on q003. On reading those answers, they look like a badly worded
+`must_not_say` point rather than wrong advice, but the score is reported as measured. Three of the
+five type mismatches are on q007, whose label is also in doubt. All labels are still drafts.
 
 ## Limitations
 
@@ -96,6 +113,6 @@ not stored here. Neither are raw model outputs, because they quote the documents
 
 ## Roadmap
 
-1. Run the baseline and review the cases.
-2. Test retrieval, if the baseline shows that it could help.
+1. Review the case labels and add more, harder cases.
+2. Test retrieval, if the larger set shows that it could help or if cold-cache cost matters.
 3. API, web app and infrastructure.
