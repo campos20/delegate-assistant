@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { Result } from "./api";
 import { App } from "./App";
 
@@ -27,6 +27,10 @@ async function ask(text = "May they?") {
   fireEvent.change(await screen.findByLabelText("What happened?"), { target: { value: text } });
   fireEvent.click(screen.getByRole("button", { name: "Find the rule" }));
 }
+
+beforeEach(() => {
+  window.scrollTo = vi.fn();
+});
 
 afterEach(() => {
   cleanup();
@@ -75,6 +79,7 @@ test("warns when nothing supports a settled answer", async () => {
   render(<App />);
   await ask();
   await screen.findByText(/Don't rely on it/);
+  expect(screen.queryByText("The sources settle this")).toBeNull();
 });
 
 test("keeps the question after an error", async () => {
@@ -90,4 +95,32 @@ test("returns to login when the session ends", async () => {
   render(<App />);
   await ask();
   await screen.findByRole("link", { name: "Log in with WCA" });
+});
+
+test("moves between the answer and the question", async () => {
+  serve(200);
+  render(<App />);
+  await ask("May they?");
+  const verdict = await screen.findByRole("heading", { name: "The sources settle this" });
+  expect(document.activeElement).toBe(verdict);
+  expect(screen.queryByLabelText("What happened?")).toBeNull();
+
+  fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+  const field = screen.getByDisplayValue("May they?") as HTMLTextAreaElement;
+  expect(field).toBe(document.activeElement);
+  expect(field.selectionStart).toBe("May they?".length);
+
+  fireEvent.click(screen.getByRole("button", { name: "Find the rule" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Ask another question" }));
+  expect((screen.getByLabelText("What happened?") as HTMLTextAreaElement).value).toBe("");
+});
+
+test("asks for the missing detail", async () => {
+  const clarify = { ...RESULT, answer_type: "clarify", clarifying_question: "Which event?" };
+  serve(200, [200, clarify]);
+  render(<App />);
+  await ask("May they?");
+  await screen.findByText("Which event?");
+  fireEvent.click(screen.getByRole("button", { name: "Add this detail" }));
+  expect(screen.getByDisplayValue("May they?")).toBeTruthy();
 });

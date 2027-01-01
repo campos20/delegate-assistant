@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { ApiError, askQuestion, isLoggedIn, logout, type Result } from "./api";
 import { Answer } from "./Answer";
 
@@ -50,7 +50,10 @@ export function App() {
   return (
     <>
       <header>
-        <h1>Delegate Assistant</h1>
+        <h1>
+          <img src="/icon.svg" alt="" width="28" height="28" />
+          Delegate Assistant
+        </h1>
         {session === "in" && (
           <button className="link" onClick={leave}>
             Log out
@@ -90,9 +93,10 @@ export function App() {
 
 function Login() {
   return (
-    <section>
+    <section className="login">
+      <h2>Find the rule that applies</h2>
       <p className="lead">
-        Describe a situation at a competition and get the rules that apply, quoted from the WCA
+        Describe a situation at a competition and get a short answer, with exact quotes from the WCA
         Regulations and the Delegate Handbook.
       </p>
       <a className="button" href="/api/login">
@@ -106,23 +110,29 @@ function Login() {
   );
 }
 
+const MAX_LENGTH = 2000;
+
 function Ask({ onExpired }: { onExpired: () => void }) {
   const [question, setQuestion] = useState("");
-  const [asked, setAsked] = useState("");
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const field = useRef<HTMLTextAreaElement>(null);
+  const returning = useRef(false);
+
+  useEffect(() => {
+    if (result || !returning.current || !field.current) return;
+    field.current.focus();
+    field.current.setSelectionRange(question.length, question.length);
+  }, [result]); // only when the form comes back, not on every keystroke
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (busy) return;
     setBusy(true);
     setError("");
-    setResult(null);
     try {
-      const answer = await askQuestion(question);
-      setAsked(question);
-      setResult(answer);
+      setResult(await askQuestion(question));
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) onExpired();
       else setError(describeError(e));
@@ -131,33 +141,65 @@ function Ask({ onExpired }: { onExpired: () => void }) {
     }
   }
 
+  function back(text: string) {
+    returning.current = true;
+    setQuestion(text);
+    setResult(null);
+  }
+
+  function submitWithKeyboard(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+      event.preventDefault();
+      event.currentTarget.form?.requestSubmit();
+    }
+  }
+
+  if (result)
+    return (
+      <Answer
+        question={question}
+        result={result}
+        onEdit={() => back(question)}
+        onNew={() => back("")}
+      />
+    );
+
   return (
-    <>
-      <form onSubmit={submit}>
-        <label htmlFor="question">What happened?</label>
-        <textarea
-          id="question"
-          rows={4}
-          required
-          minLength={3}
-          maxLength={2000}
-          value={question}
-          onChange={(e) => setQuestion(e.target.value)}
-          aria-describedby="hint"
-        />
-        <p className="hint" id="hint">
-          Don't include names or other personal data: the question is sent to an AI provider. Each
-          question is answered on its own, so include every detail.
-        </p>
-        <button className="button" disabled={busy}>
-          {busy ? "Searching the rules…" : "Find the rule"}
-        </button>
-      </form>
+    <form onSubmit={submit}>
+      <label htmlFor="question">What happened?</label>
+      <textarea
+        id="question"
+        ref={field}
+        rows={6}
+        required
+        minLength={3}
+        maxLength={MAX_LENGTH}
+        readOnly={busy}
+        value={question}
+        onChange={(e) => setQuestion(e.target.value)}
+        onKeyDown={submitWithKeyboard}
+        placeholder="Describe the situation: the event, what the competitor did, and when."
+        aria-describedby="hint"
+      />
+      {question.length > MAX_LENGTH - 200 && (
+        <p className="hint count">{MAX_LENGTH - question.length} characters left</p>
+      )}
+      <p className="hint" id="hint">
+        Leave out names and other personal data: the question is sent to an AI provider. Each
+        question is answered on its own, so include every detail.
+      </p>
+      <button className="button" disabled={busy}>
+        {busy ? "Searching the rules…" : "Find the rule"}
+      </button>
       <div aria-live="polite">
-        {busy && <p className="hint">This usually takes 5 to 15 seconds.</p>}
+        {busy && (
+          <div className="progress">
+            <div className="bar" />
+            <p className="hint">This usually takes 5 to 15 seconds.</p>
+          </div>
+        )}
         {error && <p className="notice">{error}</p>}
-        {result && <Answer question={asked} result={result} />}
       </div>
-    </>
+    </form>
   );
 }
