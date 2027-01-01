@@ -3,6 +3,11 @@
 An open-source assistant that helps World Cube Association (WCA) Delegates find the right rule
 during a competition.
 
+It is a grounded question-answering assistant over the WCA Regulations and the Delegate Handbook,
+using long context and prompt caching, with verified citations and an evaluation suite. It is
+neither an agent nor retrieval-augmented generation (RAG): each question is one model call with both
+documents in full.
+
 > **Unofficial project.** It is not affiliated with, endorsed by or maintained by the WCA. It
 > supports a Delegate's decision and never issues a ruling. The
 > [WCA Regulations](https://www.worldcubeassociation.org/regulations/) always prevail.
