@@ -44,7 +44,7 @@ uv sync
 uv run python -m ingest          # download and parse the documents into data/
 uv run pytest                    # includes the full-document checks once data/ exists
 
-# Put ANTHROPIC_API_KEY=... in a .env file (gitignored), then:
+cp .env.example .env             # then put your ANTHROPIC_API_KEY in .env (gitignored)
 uv run --env-file .env python -m evals.run                  # estimate the cost only
 uv run --env-file .env python -m evals.run --spend          # paid: 10 cases, 3 runs each
 uv run --env-file .env python -m evals.run --model gpt-sol  # the same, with another model
@@ -84,15 +84,8 @@ without the user. A daily question count per WCA account ID is deleted after abo
 ### Run it locally
 
 Create an [OAuth application](https://www.worldcubeassociation.org/oauth/applications) on the WCA
-website with the scope `public` and the callback URL `http://localhost:5173/api/callback`. Add this
-to `.env`:
-
-```sh
-BASE_URL=http://localhost:5173
-WCA_CLIENT_ID=...
-WCA_CLIENT_SECRET=...
-SESSION_SECRET=...   # openssl rand -hex 32
-```
+website with the scope `public` and the callback URL `http://localhost:5173/api/callback`. Fill in
+the web app section of `.env`, which [.env.example](.env.example) describes.
 
 Then, in two terminals (each question is a paid model call):
 
