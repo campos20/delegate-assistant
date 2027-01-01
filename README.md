@@ -31,7 +31,7 @@ a product.
    `escalate`), a short answer, and citations with exact quotes. Code then checks that every cited
    ID exists and that every quote appears in that source.
 
-4. `api/` (FastAPI on Lambda) puts this behind a login for WCA Delegates, with daily limits. `web/`
+4. `api/` (FastAPI on Lambda) puts this behind a login for WCA Delegates, with usage limits. `web/`
    (React) is the mobile-first page, which flags any quote that failed the check. `infra/`
    (Terraform) deploys both to AWS.
 
@@ -74,8 +74,8 @@ subclass in `assistant/providers/` and register it in `ADAPTERS`.
 Users log in with the WCA website. Only accounts with a current Delegate status get in, including
 Trainee Delegates. The status is checked at login, and a session lasts 12 hours.
 
-Each user gets 20 questions a day, and all users together share $5 of model spending a day. Both
-limits reset at 00:00 UTC and can be changed. The worst-case cost is reserved before each question,
+Each user gets 20 questions a day, and all users together share $10 of model spending a month. Both
+limits follow UTC dates and can be changed. The worst-case cost is reserved before each question,
 so simultaneous questions can't exceed the budget. The budget covers only model calls, not AWS.
 
 Questions and answers are not stored or logged. The log holds the answer type, cost and latency,

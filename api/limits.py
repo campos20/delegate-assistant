@@ -1,4 +1,4 @@
-"""Daily limits: questions per user, and money for everyone. Days are in UTC.
+"""Limits: questions per user and day, and money per month for everyone. Dates are in UTC.
 
 The cost of a question is only known afterwards, so the worst case is reserved first and
 corrected later. If the function dies in between, the reservation stays: it errs towards
@@ -11,7 +11,10 @@ from typing import Protocol
 
 # A cold cache costs about $0.49 for the documents, plus the output.
 RESERVED_USD = 0.60
-KEEP_SECONDS = 2 * 24 * 3600
+# How long a counter outlives its last change. It must outlast the period it counts: if the
+# month's spending expired during a quiet spell, the budget would start again.
+USER_DAYS = 2
+SPEND_DAYS = 40
 
 
 class LimitReached(Exception):
@@ -23,7 +26,7 @@ class LimitReached(Exception):
 
 
 class Counters(Protocol):
-    def add(self, key: str, amount: int, maximum: int | None = None) -> bool:
+    def add(self, key: str, amount: int, keep_days: int, maximum: int | None = None) -> bool:
         """Add atomically. Return False, changing nothing, if the total would pass maximum."""
 
 
@@ -31,7 +34,7 @@ class MemoryCounters:
     def __init__(self):
         self.values: dict[str, int] = {}
 
-    def add(self, key: str, amount: int, maximum: int | None = None) -> bool:
+    def add(self, key: str, amount: int, keep_days: int, maximum: int | None = None) -> bool:
         total = self.values.get(key, 0) + amount
         if maximum is not None and total > maximum:
             return False
@@ -43,7 +46,7 @@ class DynamoCounters:
     def __init__(self, table):
         self.table = table
 
-    def add(self, key: str, amount: int, maximum: int | None = None) -> bool:
+    def add(self, key: str, amount: int, keep_days: int, maximum: int | None = None) -> bool:
         if maximum is not None and amount > maximum:
             return False
         request = {
@@ -52,7 +55,7 @@ class DynamoCounters:
             "ExpressionAttributeNames": {"#total": "total"},
             "ExpressionAttributeValues": {
                 ":amount": amount,
-                ":expires": int(time.time()) + KEEP_SECONDS,
+                ":expires": int(time.time()) + keep_days * 24 * 3600,
             },
         }
         if maximum is not None:
@@ -70,30 +73,33 @@ def micros(usd: float) -> int:
 
 
 class Limits:
-    def __init__(self, counters: Counters, daily_budget_usd: float, user_daily_questions: int):
+    def __init__(self, counters: Counters, monthly_budget_usd: float, user_daily_questions: int):
         self.counters = counters
-        self.budget = micros(daily_budget_usd)
+        self.budget = micros(monthly_budget_usd)
         self.questions = user_daily_questions
 
     def reserve(self, user_id: int) -> str:
-        """Take one question and the worst-case cost. Returns the day, for `settle`."""
+        """Take one question and the worst-case cost. Returns the month, for `settle`."""
         day = datetime.now(UTC).date().isoformat()
+        month = day[:7]
         user = f"user#{user_id}#{day}"
-        if not self.counters.add(user, 1, self.questions):
+        if not self.counters.add(user, 1, USER_DAYS, self.questions):
             raise LimitReached("user")
-        if not self.counters.add(f"spend#{day}", micros(RESERVED_USD), self.budget):
-            self.counters.add(user, -1)
+        if not self.counters.add(f"spend#{month}", micros(RESERVED_USD), SPEND_DAYS, self.budget):
+            self.counters.add(user, -1, USER_DAYS)
             raise LimitReached("budget")
-        return day
+        return month
 
-    def settle(self, day: str, cost: float) -> None:
-        self.counters.add(f"spend#{day}", micros(cost) - micros(RESERVED_USD))
+    def settle(self, month: str, cost: float) -> None:
+        self.counters.add(f"spend#{month}", micros(cost) - micros(RESERVED_USD), SPEND_DAYS)
 
 
-def create_limits(table: str | None, daily_budget_usd: float, user_daily_questions: int) -> Limits:
+def create_limits(
+    table: str | None, monthly_budget_usd: float, user_daily_questions: int
+) -> Limits:
     counters: Counters = MemoryCounters()
     if table:
         import boto3
 
         counters = DynamoCounters(boto3.resource("dynamodb").Table(table))
-    return Limits(counters, daily_budget_usd, user_daily_questions)
+    return Limits(counters, monthly_budget_usd, user_daily_questions)

@@ -11,7 +11,7 @@ class Settings:
     wca_client_secret: str
     session_secret: str
     table: str | None = None  # DynamoDB table; None keeps the limits in memory
-    daily_budget_usd: float = 5.0
+    monthly_budget_usd: float = 10.0
     user_daily_questions: int = 20
 
     def __post_init__(self):
@@ -37,7 +37,7 @@ def load_settings() -> Settings:
         wca_client_secret=env["WCA_CLIENT_SECRET"],
         session_secret=env["SESSION_SECRET"],
         table=env.get("TABLE"),
-        daily_budget_usd=float(env.get("DAILY_BUDGET_USD", "5")),
+        monthly_budget_usd=float(env.get("MONTHLY_BUDGET_USD", "10")),
         user_daily_questions=int(env.get("USER_DAILY_QUESTIONS", "20")),
     )
 

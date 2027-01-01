@@ -93,19 +93,19 @@ def create_app(
     @app.post("/api/questions")
     def question(body: Question, user: User) -> Result:
         try:
-            day = limits.reserve(user)
+            month = limits.reserve(user)
         except LimitReached as e:
             raise HTTPException(429, f"{e.reason}_limit") from e
         try:
             reply = ask(provider, system, build_user(body.question), Answer)
         except ProviderError as e:  # a bad key or model name: nothing was billed
-            limits.settle(day, 0)
+            limits.settle(month, 0)
             log.error("provider: %s", e)
             raise HTTPException(503, "unavailable") from e
         # A request that timed out may still be billed, so its reservation stays.
         timed_out = reply.cost == 0 and reply.latency >= provider.config.timeout
         if not timed_out:
-            limits.settle(day, reply.cost)
+            limits.settle(month, reply.cost)
         output = reply.output
         result = build_result(output, corpus) if output else None
         log.info(

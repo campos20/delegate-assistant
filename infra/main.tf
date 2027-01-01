@@ -22,7 +22,7 @@ locals {
   parameters = "/${local.name}"
 }
 
-# --- Daily limits ---
+# --- Limits ---
 
 resource "aws_dynamodb_table" "limits" {
   name         = "${local.name}-limits"
@@ -108,7 +108,7 @@ resource "aws_lambda_function" "api" {
       BASE_URL             = "https://${aws_cloudfront_distribution.site.domain_name}"
       PARAMETER_PREFIX     = local.parameters
       TABLE                = aws_dynamodb_table.limits.name
-      DAILY_BUDGET_USD     = var.daily_budget_usd
+      MONTHLY_BUDGET_USD   = var.monthly_budget_usd
       USER_DAILY_QUESTIONS = var.user_daily_questions
     }
   }

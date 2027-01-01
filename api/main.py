@@ -19,7 +19,7 @@ app = create_app(
     settings,
     Corpus.load(),
     create_provider(config),
-    create_limits(settings.table, settings.daily_budget_usd, settings.user_daily_questions),
+    create_limits(settings.table, settings.monthly_budget_usd, settings.user_daily_questions),
     httpx.Client(timeout=8),
 )
 handler = Mangum(app, lifespan="off")

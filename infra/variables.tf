@@ -8,10 +8,10 @@ variable "region" {
   default = "us-east-1"
 }
 
-variable "daily_budget_usd" {
-  description = "Model spending per UTC day, for all users together"
+variable "monthly_budget_usd" {
+  description = "Model spending per UTC month, for all users together"
   type        = number
-  default     = 5
+  default     = 10
 }
 
 variable "user_daily_questions" {

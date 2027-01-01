@@ -13,7 +13,7 @@ function describeError(e: unknown): string {
   if (code === "offline") return "Can't reach the server. Check your connection and try again.";
   if (code === "user_limit") return "You've reached today's question limit. It resets at 00:00 UTC.";
   if (code === "budget_limit")
-    return "The tool has reached its spending limit for today. It resets at 00:00 UTC.";
+    return "The tool has reached its spending limit for this month. It resets on the 1st, at 00:00 UTC.";
   if (status === 504) return "The answer took too long. Please try again.";
   if (status === 422) return "Write a question of 3 to 2,000 characters.";
   if (status === 429) return "Too many requests right now. Wait a moment and try again.";

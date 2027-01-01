@@ -1,3 +1,4 @@
+import time
 from urllib.parse import parse_qs, urlparse
 
 import httpx
@@ -230,23 +231,34 @@ class FakeTable:
                 ConditionalCheckFailedException = Refused
 
     def __init__(self):
-        self.totals = {}
+        self.totals, self.expires = {}, {}
 
     def update_item(self, Key, ExpressionAttributeValues, ConditionExpression=None, **_):
         total, values = self.totals.get(Key["id"]), ExpressionAttributeValues
         if ConditionExpression and total is not None and total > values[":room"]:
             raise Refused
         self.totals[Key["id"]] = (total or 0) + values[":amount"]
+        self.expires[Key["id"]] = values[":expires"]
 
 
 @pytest.mark.parametrize("counters", [MemoryCounters(), DynamoCounters(FakeTable())])
 def test_counters(counters):
-    assert counters.add("a", 2, 3)
-    assert not counters.add("a", 2, 3)
-    assert counters.add("a", 1, 3)
-    assert counters.add("a", -3)
-    assert counters.add("a", 3, 3)
-    assert not counters.add("new", 4, 3)
+    assert counters.add("a", 2, 1, 3)
+    assert not counters.add("a", 2, 1, 3)
+    assert counters.add("a", 1, 1, 3)
+    assert counters.add("a", -3, 1)
+    assert counters.add("a", 3, 1, 3)
+    assert not counters.add("new", 4, 1, 3)
+
+
+def test_spending_counts_by_month_and_outlives_it():
+    table = FakeTable()
+    limits = Limits(DynamoCounters(table), 10, 5)
+    month = limits.reserve(7)
+    limits.settle(month, 0.01)
+    assert table.totals[f"spend#{month}"] == micros(0.01)
+    assert len(month) == len("2027-01")
+    assert table.expires[f"spend#{month}"] > time.time() + 31 * 24 * 3600
 
 
 def test_budget_refusal_returns_the_question():
