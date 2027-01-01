@@ -16,7 +16,11 @@ FATAL = (openai.AuthenticationError, openai.PermissionDeniedError, openai.NotFou
 class OpenAIProvider(Provider):
     def __init__(self, config: ModelConfig):
         super().__init__(config)
-        self.client = openai.OpenAI(api_key=api_key("OPENAI_API_KEY"))
+        self.client = openai.OpenAI(
+            api_key=api_key("OPENAI_API_KEY"),
+            timeout=config.timeout,
+            max_retries=config.max_retries,
+        )
 
     def _request(self, system: str, user: str, schema: type[BaseModel]) -> dict:
         return {

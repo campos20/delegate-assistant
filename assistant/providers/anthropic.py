@@ -20,7 +20,11 @@ FATAL = (
 class AnthropicProvider(Provider):
     def __init__(self, config: ModelConfig):
         super().__init__(config)
-        self.client = anthropic.Anthropic(api_key=api_key("ANTHROPIC_API_KEY"))
+        self.client = anthropic.Anthropic(
+            api_key=api_key("ANTHROPIC_API_KEY"),
+            timeout=config.timeout,
+            max_retries=config.max_retries,
+        )
 
     def _request(self, system: str, user: str, schema: type[BaseModel]) -> dict:
         return {
