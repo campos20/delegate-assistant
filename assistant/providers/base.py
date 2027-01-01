@@ -43,6 +43,8 @@ class ModelConfig(BaseModel):
     model: str
     effort: str
     max_tokens: int = 16000
+    timeout: float = 600  # seconds; this and max_retries are the SDKs' own defaults
+    max_retries: int = 2
     prices: Prices
 
 

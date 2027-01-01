@@ -31,8 +31,9 @@ a product.
    `escalate`), a short answer, and citations with exact quotes. Code then checks that every cited
    ID exists and that every quote appears in that source.
 
-Later milestones will use `api/` (FastAPI on Lambda), `web/` (React, mobile-first) and `infra/`
-(Terraform).
+4. `api/` (FastAPI on Lambda) puts this behind a login for WCA Delegates, with usage limits. `web/`
+   (React) is the mobile-first page, which flags any quote that failed the check. `infra/`
+   (Terraform) deploys both to AWS.
 
 ## How to run it
 
@@ -43,7 +44,7 @@ uv sync
 uv run python -m ingest          # download and parse the documents into data/
 uv run pytest                    # includes the full-document checks once data/ exists
 
-# Put ANTHROPIC_API_KEY=... in a .env file (gitignored), then:
+cp .env.example .env             # then put your ANTHROPIC_API_KEY in .env (gitignored)
 uv run --env-file .env python -m evals.run                  # estimate the cost only
 uv run --env-file .env python -m evals.run --spend          # paid: 10 cases, 3 runs each
 uv run --env-file .env python -m evals.run --model gpt-sol  # the same, with another model
@@ -65,6 +66,48 @@ own provider's key; use `--judge` to change it.
 
 To add another model, add a profile to `config.toml`. To add another provider, write a `Provider`
 subclass in `assistant/providers/` and register it in `ADAPTERS`.
+
+## Web app
+
+### Access and limits
+
+Users log in with the WCA website. Only accounts with a current Delegate status get in, including
+Trainee Delegates. The status is checked at login, and a session lasts 12 hours.
+
+Each user gets 5 questions a day, and all users together share $10 of model spending a month. Both
+limits follow UTC dates and can be changed. The worst-case cost is reserved before each question,
+so simultaneous questions can't exceed the budget. The budget covers only model calls, not AWS.
+
+Questions and answers are not stored or logged. The log holds the answer type, cost and latency,
+without the user. A daily question count per WCA account ID is deleted after about two days.
+
+### Run it locally
+
+Create an [OAuth application](https://www.worldcubeassociation.org/oauth/applications) on the WCA
+website with the scope `public` and the callback URL `http://localhost:5173/api/callback`. Fill in
+the web app section of `.env`, which [.env.example](.env.example) describes.
+
+Then, in two terminals (each question is a paid model call):
+
+```sh
+uv run --env-file .env uvicorn api.main:app --port 8000
+cd web && npm ci && npm run dev      # http://localhost:5173
+```
+
+### Deploy
+
+You need Terraform, Node, the AWS CLI with credentials, and the ingested documents in `data/`.
+
+1. Create four `SecureString` parameters in SSM Parameter Store, in the region you deploy to:
+   `/delegate-assistant/ANTHROPIC_API_KEY`, `WCA_CLIENT_ID`, `WCA_CLIENT_SECRET` and
+   `SESSION_SECRET` under the same path. They never enter the Terraform state.
+2. Put `account_id = "..."` in `infra/terraform.tfvars` (gitignored). Terraform refuses any other
+   account.
+3. Run `infra/deploy.sh`. It shows the plan and asks before it changes anything.
+4. Add the `wca_callback_url` it prints to the WCA application.
+
+The Terraform state is a local file: keep it, or configure a remote backend. Lambda reads the
+parameters when it starts, so redeploy or wait for a new instance after changing one.
 
 ## Eval method
 
@@ -127,4 +170,4 @@ not stored here. Neither are raw model outputs, because they quote the documents
 
 1. Add more, harder cases.
 2. Test retrieval, if the larger set shows that it could help or if cold-cache cost matters.
-3. API, web app and infrastructure.
+3. Deploy the web app and try it with a few Delegates.
